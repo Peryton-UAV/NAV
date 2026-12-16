@@ -1,0 +1,16 @@
+<RCC>
+    <!-- Overrides of stock QGC files (see PerytonOverrideInterceptor) -->
+    <qresource prefix="/Custom/qml">
+        <file alias="QGroundControl/Toolbar/SelectViewDropdown.qml">res/overrides/Toolbar/SelectViewDropdown.qml</file>
+    </qresource>
+    <!-- SLAM view -->
+    <qresource prefix="/qml/Peryton/Slam">
+        <file alias="SlamView.qml">res/Peryton/Slam/SlamView.qml</file>
+        <file alias="SlamMapView.qml">res/Peryton/Slam/SlamMapView.qml</file>
+        <file alias="SlamSidePanel.qml">res/Peryton/Slam/SlamSidePanel.qml</file>
+        <file alias="SlamToolbarIndicator.qml">res/Peryton/Slam/SlamToolbarIndicator.qml</file>
+    </qresource>
+    <qresource prefix="/Peryton/img">
+        <file alias="Slam.svg">res/Peryton/img/Slam.svg</file>
+    </qresource>
+</RCC>

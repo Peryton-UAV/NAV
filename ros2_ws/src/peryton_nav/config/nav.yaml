@@ -34,3 +34,21 @@ safety_supervisor:
     lost_action: land                    # land | hold | none
     grace_s: 1.0
     vehicle_status_topic: /fmu/out/vehicle_status
+
+navigator:
+  ros__parameters:
+    speed_mps: 1.0                       # cruise speed along planned paths
+    robot_radius_m: 0.5                  # obstacle clearance (drone radius + margin)
+    unknown_is_free: false               # true = allow planning through unmapped space
+    rate_hz: 20.0
+
+gcs_bridge:
+  ros__parameters:
+    bind_host: 0.0.0.0
+    port: 14600                          # Peryton GCS connects here (Settings in the SLAM view)
+    odom_topic: /vio/odometry
+    map_period_s: 2.0
+
+map_manager:
+  ros__parameters:
+    maps_dir: ~/.peryton/maps

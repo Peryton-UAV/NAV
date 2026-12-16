@@ -6,3 +6,5 @@ sim/logs/
 __pycache__/
 *.pyc
 .pytest_cache/
+gcs/.qgc/
+gcs/.build/

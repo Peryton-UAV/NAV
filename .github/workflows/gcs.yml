@@ -1,0 +1,74 @@
+name: Peryton GCS
+
+on:
+  push:
+    paths: ["gcs/**", "ros2_ws/src/peryton_nav/peryton_nav/core/protocol.py", ".github/workflows/gcs.yml"]
+  pull_request:
+    paths: ["gcs/**", ".github/workflows/gcs.yml"]
+  workflow_dispatch:
+
+env:
+  QGC_TAG: v5.1.5
+
+jobs:
+  link-tests:
+    name: SLAM link tests (C++ vs drone protocol)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-declarative-dev cmake g++ libgl-dev
+      - run: pip install numpy
+      - run: gcs/tests/run_tests.sh
+
+  build-linux:
+    name: Build Peryton GCS (Linux AppImage)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch QGroundControl ${{ env.QGC_TAG }}
+        run: git clone --recursive --depth 1 -b "$QGC_TAG" https://github.com/mavlink/qgroundcontrol.git qgc
+
+      - name: Overlay Peryton plugin
+        run: cp -r gcs/custom qgc/custom
+
+      - name: Read QGC build config
+        id: cfg
+        run: |
+          echo "qt=$(jq -r .qt.version qgc/.github/build-config.json)" >> "$GITHUB_OUTPUT"
+          echo "modules=$(jq -r .qt.modules qgc/.github/build-config.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: System dependencies
+        run: sudo python3 qgc/tools/setup/install_dependencies --platform debian
+
+      - name: Cache Qt
+        id: qtcache
+        uses: actions/cache@v4
+        with:
+          path: ~/Qt
+          key: qt-${{ steps.cfg.outputs.qt }}-linux-${{ hashFiles('qgc/.github/build-config.json') }}
+
+      - name: Install Qt ${{ steps.cfg.outputs.qt }}
+        if: steps.qtcache.outputs.cache-hit != 'true'
+        run: python3 qgc/tools/setup/install_qt.py install --version "${{ steps.cfg.outputs.qt }}" --host linux --arch linux_gcc_64 --modules "${{ steps.cfg.outputs.modules }}" --outdir ~/Qt
+
+      - name: Configure
+        run: cmake -S qgc -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$HOME/Qt/${{ steps.cfg.outputs.qt }}/gcc_64" -DQGC_CUSTOM_DIR=custom
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package AppImage
+        run: cmake --install build --config Release || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PerytonGCS-linux
+          path: |
+            build/*.AppImage
+            build/PerytonGCS
+          if-no-files-found: warn

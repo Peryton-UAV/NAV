@@ -16,7 +16,7 @@ jobs:
       - run: pip install numpy pytest
       - name: pytest
         working-directory: ros2_ws/src/peryton_nav
-        run: python -m pytest -q test/test_frames.py test/test_health.py
+        run: python -m pytest -q test
 
   ros-build:
     name: ROS 2 Jazzy build + tests
@@ -48,6 +48,6 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          for m in vio_bridge origin_setter health_monitor safety_supervisor fake_vio; do
+          for m in vio_bridge origin_setter health_monitor safety_supervisor fake_vio fake_map navigator gcs_bridge map_manager; do
             python3 -c "import peryton_nav.$m" && echo "ok $m"
           done

@@ -10,6 +10,7 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
+from std_msgs.msg import Empty
 from px4_msgs.msg import VehicleOdometry
 
 from peryton_nav.core import frames as F
@@ -41,6 +42,7 @@ class VioBridge(Node):
         self.sub = self.create_subscription(Odometry, g("odom_topic"), self.on_odom, 10)
         self.reset_counter = 0
         self.rejected = 0
+        self.create_subscription(Empty, "/peryton/slam_reset", lambda _: self.notify_reset(), 10)
         self.get_logger().info(f"Bridging {g('odom_topic')} -> {g('px4_topic')}")
 
     def on_odom(self, msg: Odometry):

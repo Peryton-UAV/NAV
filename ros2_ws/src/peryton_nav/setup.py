@@ -27,6 +27,10 @@ setup(
             "health_monitor = peryton_nav.health_monitor:main",
             "safety_supervisor = peryton_nav.safety_supervisor:main",
             "fake_vio = peryton_nav.fake_vio:main",
+            "fake_map = peryton_nav.fake_map:main",
+            "navigator = peryton_nav.navigator:main",
+            "gcs_bridge = peryton_nav.gcs_bridge:main",
+            "map_manager = peryton_nav.map_manager:main",
         ],
     },
 )

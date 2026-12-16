@@ -1,6 +1,11 @@
 # Peryton Nav
 
-GPS-denied autonomy layer for PX4 drones, by Peryton Technologies.
+GPS-denied autonomy for PX4 drones, by Peryton Technologies. Two parts:
+
+- **Peryton Nav** (`ros2_ws/`): runs on the drone's companion computer. Feeds SLAM/VIO into PX4,
+  monitors localization health, plans and flies paths on the SLAM map.
+- **Peryton GCS** (`gcs/`): QGroundControl, unchanged, plus a **SLAM** view in QGC's view menu
+  (next to Fly / Plan / Analyze) and a SLAM health indicator in the toolbar.
 
 PX4 keeps doing what it does best: stabilisation, control and failsafes. Peryton Nav runs on the
 companion computer (ROS 2 Jazzy). It turns SLAM/VIO into a position PX4 can fly on, watches
@@ -26,14 +31,35 @@ QGroundControl.
 
 | Phase | Scope | State |
 |---|---|---|
-| 1 | VIO bridge, origin, health monitor, safety supervisor, fake VIO, SITL test, CI | **in progress** |
-| 2 | Peryton GCS (custom QGC build): health indicator, safe actions, live map layer | planned |
-| 3 | Click-to-go with obstacle avoidance, map-frame missions, no-go zones | planned |
-| 4 | Saved maps + relocalize, return via explored path, hardware tuning | planned |
+| 1 | VIO bridge, origin, health monitor, safety supervisor, fake VIO, SITL test, CI | written, core tested |
+| 2 | Peryton GCS: SLAM view in QGC, toolbar indicator, link to drone | written, link tested |
+| 3 | Go-to with obstacle avoidance (A*), map-frame missions, no-go zones | written, planner tested |
+| 4 | Saved sites + relocalize, return via explored path | written; relocalize needs SLAM backend adapter |
+| 5 | Real SLAM backend integration + hardware tuning | needs hardware choice |
+
+## Peryton GCS: the SLAM view
+
+Open QGC's view menu (the Q logo) → **SLAM**. Everything else is stock QGC.
+
+- **Map**: live SLAM occupancy map, drone position and heading, explored trail, planned path.
+- **Tool strip** (left, same as the Fly view): Go To, Waypoint, No-Go, Reloc, Center, Fit.
+- **Go To**: click the map, set altitude, Fly There. The drone plans around obstacles and no-go zones.
+- **Mission**: add waypoints on the map, edit altitude / hold time, Send to Drone, Start Mission.
+- **No-Go**: draw polygons (all heights or an altitude band), send to drone. The planner never enters them.
+- **Maps**: save the current site (map + zones + mission), load it later, relocalize.
+- **Safe actions** (bottom): Pause/Resume, Hold, Return via Explored Path, RTL, Land. Hold/RTL/Land go
+  over MAVLink, so they work even if the SLAM link drops.
+- **Link**: drone address and port (default 14600).
+- **Toolbar**: SLAM indicator (Good / Weak / Lost / Off) visible in every view.
+
+Build: `gcs/build.sh deps` once, then `gcs/build.sh`. CI builds a Linux AppImage on every push.
+Protocol: [docs/protocol.md](docs/protocol.md).
 
 ## Layout
 
 ```
+gcs/custom/                     QGC custom plugin: SLAM view (QML), SlamLink (C++), view-menu override
+gcs/tests/                      C++ SlamLink tests, cross-checked against the drone's protocol code
 ros2_ws/src/peryton_nav/        nodes (Python, rclpy) + ROS-free core in peryton_nav/core
 ros2_ws/src/peryton_nav_msgs/   LocalizationHealth.msg
 sim/                            Gazebo model, PX4 GPS-denied params, SITL scripts, automated flight test
