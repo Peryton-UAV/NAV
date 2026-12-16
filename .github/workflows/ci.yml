@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core-tests:
+    name: Core logic tests (no ROS)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pytest
+      - name: pytest
+        working-directory: ros2_ws/src/peryton_nav
+        run: python -m pytest -q test/test_frames.py test/test_health.py
+
+  ros-build:
+    name: ROS 2 Jazzy build + tests
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch px4_msgs
+        run: |
+          apt-get update && apt-get install -y python3-vcstool python3-pytest
+          vcs import ros2_ws/src < nav.repos
+      - name: Build
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_direct-
+      - name: Test
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          colcon test --packages-select peryton_nav --event-handlers console_direct-
+          colcon test-result --verbose
+      - name: Import every node (catches missing deps)
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          for m in vio_bridge origin_setter health_monitor safety_supervisor fake_vio; do
+            python3 -c "import peryton_nav.$m" && echo "ok $m"
+          done

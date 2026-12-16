@@ -1,0 +1,36 @@
+# Peryton nav defaults. Override per vehicle/site with your own YAML.
+vio_bridge:
+  ros__parameters:
+    odom_topic: /vio/odometry            # your SLAM/VIO output (nav_msgs/Odometry, ENU/FLU)
+    px4_topic: /fmu/in/vehicle_visual_odometry
+    min_position_var: 0.0001
+    min_orientation_var: 0.0001
+    min_velocity_var: 0.001
+    default_position_var: 0.01
+    send_velocity: true
+
+origin_setter:
+  ros__parameters:
+    latitude: 19.0760                    # PLACEHOLDER: set to the takeoff point
+    longitude: 72.8777
+    altitude_amsl: 10.0
+    local_position_topic: /fmu/out/vehicle_local_position
+
+health_monitor:
+  ros__parameters:
+    odom_topic: /vio/odometry
+    features_topic: /vio/tracked_features
+    timeout_s: 0.5
+    min_rate_hz: 15.0
+    std_degraded_m: 0.15
+    std_lost_m: 0.6
+    features_degraded: 60
+    features_lost: 15
+    max_speed_mps: 8.0
+    upgrade_samples: 30
+
+safety_supervisor:
+  ros__parameters:
+    lost_action: land                    # land | hold | none
+    grace_s: 1.0
+    vehicle_status_topic: /fmu/out/vehicle_status

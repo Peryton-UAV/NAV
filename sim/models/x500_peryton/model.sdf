@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PX4's x500 plus a ground-truth odometry publisher, which feeds the fake VIO in SITL.
+     Publishes gz topic /model/x500_peryton_0/odometry (bridged to ROS 2 by run_sitl.sh). -->
+<sdf version="1.9">
+  <model name="x500_peryton">
+    <include merge="true">
+      <uri>model://x500</uri>
+    </include>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <dimensions>3</dimensions>
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>100</odom_publish_frequency>
+    </plugin>
+  </model>
+</sdf>

@@ -1,0 +1,7 @@
+# External ROS 2 sources. Import with:  vcs import ros2_ws/src < nav.repos
+# px4_msgs MUST match the PX4 firmware version on the flight controller.
+repositories:
+  px4_msgs:
+    type: git
+    url: https://github.com/PX4/px4_msgs.git
+    version: release/1.15
