@@ -7,6 +7,53 @@ GPS-denied autonomy for PX4 drones, by Peryton Technologies. Two parts:
 - **Peryton GCS** (`gcs/`): QGroundControl, unchanged, plus a **SLAM** view in QGC's view menu
   (next to Fly / Plan / Analyze) and a SLAM health indicator in the toolbar.
 
+## Download Peryton GCS
+
+### ⬇️ [Download Peryton GCS for Windows (64-bit)](https://github.com/Peryton-UAV/NAV/releases/latest/download/PerytonGCS-installer-AMD64.exe)
+
+Windows 10 or 11, 64-bit. About 130 MB. All versions: [Releases](https://github.com/Peryton-UAV/NAV/releases).
+
+### Install
+
+1. Click the download link above. Your browser saves `PerytonGCS-installer-AMD64.exe`.
+2. Double-click the file to run it.
+3. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**.
+   (This appears because the installer isn't code-signed yet; it is safe to run.)
+4. If Windows asks *"Do you want to allow this app to make changes to your device?"*, click **Yes**.
+5. Follow the installer: click **Next**, keep the default folder, then **Install** and **Finish**.
+6. Open **PerytonGCS** from the Start menu.
+7. If **Windows Firewall** asks, tick **Private networks** and click **Allow access**. Without this the
+   drone can't connect.
+
+To uninstall: **Settings → Apps → Installed apps → PerytonGCS → Uninstall**.
+
+### Connect to the drone
+
+1. Connect the laptop to the drone's network (telemetry radio, Wi-Fi or mesh link) as you would for
+   QGroundControl. The drone appears automatically, exactly as in QGC.
+2. Click the **Q** logo (top-left) and choose **SLAM**.
+3. In the right-hand panel open the **Link** tab, enter the companion computer's IP address and port
+   **14600**, tick **Connect automatically on start**, and click **Connect**.
+4. The **SLAM** indicator in the top toolbar turns green (Good) when the drone's localization is healthy.
+
+### Fly with the SLAM view
+
+1. Take off from the normal **Fly** view, as in QGC.
+2. Open **SLAM**. Pick **Go To** on the left tool strip, click a point on the map, set the altitude,
+   and click **Fly There**. The drone plans a path around obstacles and no-go zones.
+3. **Mission**: pick **Waypoint**, click points on the map, adjust altitude and hold time in the
+   **Mission** tab, then **Send to Drone** and **Start Mission**.
+4. **No-Go zones**: pick **No-Go**, click the corners, click the first corner to close, then
+   **Send Zones to Drone**.
+5. **Safe actions** at the bottom: **Pause**, **Hold**, **Return via Explored Path**, **RTL**, **Land**.
+   Hold, RTL and Land are sent over MAVLink and work even if the SLAM link drops.
+
+> Early test build: the SLAM view has not been flight-tested yet. Always keep an RC transmitter
+> bound and a pilot ready to take over.
+
+Linux: the AppImage is built on every push (Actions → *Peryton GCS* → Artifacts), or build it
+yourself with `gcs/build.sh`.
+
 PX4 keeps doing what it does best: stabilisation, control and failsafes. Peryton Nav runs on the
 companion computer (ROS 2 Jazzy). It turns SLAM/VIO into a position PX4 can fly on, watches
 localization health, and (in later phases) adds map-based navigation and a Peryton build of

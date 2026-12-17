@@ -6,8 +6,10 @@ name: Peryton GCS (Windows)
 
 on:
   push:
+    branches: [main]
     paths: ["gcs/**", ".github/workflows/gcs-windows.yml"]
   workflow_dispatch:
+  workflow_call:        # used by release.yml
 
 env:
   QGC_TAG: v5.1.5
