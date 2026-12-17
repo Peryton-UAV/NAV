@@ -1,0 +1,112 @@
+name: Peryton GCS (Windows)
+
+# Builds the Windows installer for Peryton GCS by reusing QGroundControl's own Windows build steps:
+# QGC is checked out at the workspace root (its composite actions expect that), this repo goes
+# into ./peryton, and gcs/custom is copied in as QGC's custom build directory.
+
+on:
+  push:
+    paths: ["gcs/**", ".github/workflows/gcs-windows.yml"]
+  workflow_dispatch:
+
+env:
+  QGC_TAG: v5.1.5
+  AQT_SOURCE: 'git+https://github.com/miurahr/aqtinstall.git@8d961e61720b3c06583517fbc68d57ec0a4e9f95'
+
+jobs:
+  build:
+    name: Build Windows x64 installer
+    runs-on: windows-2022
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: cmd
+
+    steps:
+      - name: Checkout QGroundControl ${{ env.QGC_TAG }}
+        uses: actions/checkout@v4
+        with:
+          repository: mavlink/qgroundcontrol
+          ref: ${{ env.QGC_TAG }}
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout Peryton
+        uses: actions/checkout@v4
+        with:
+          path: peryton
+
+      - name: Overlay Peryton plugin
+        shell: bash
+        run: |
+          rm -rf custom
+          cp -r peryton/gcs/custom custom
+
+      - name: Build Setup (Qt, toolchain, caches)
+        id: build-setup
+        uses: ./.github/actions/build-setup
+        with:
+          qt-host: windows
+          qt-arch: win64_msvc2022_64
+          aqt-source: ${{ env.AQT_SOURCE }}
+          build-type: Release
+
+      - name: Configure
+        uses: ./.github/actions/cmake-configure
+        with:
+          build-dir: ${{ runner.temp }}/build
+          build-type: Release
+          extra-args: >-
+            -DQGC_CUSTOM_DIR=custom
+            -DQGC_ENABLE_GST_VIDEOSTREAMING=ON
+
+      - name: Resolve GStreamer root
+        id: gst-root
+        shell: bash
+        run: |
+          python3 "${GITHUB_WORKSPACE}/.github/scripts/cmake_helper.py" cache-var \
+            --build-dir "${RUNNER_TEMP}/build" --name GStreamer_ROOT_DIR --required --output-key gst_root
+
+      - name: Add GStreamer to PATH
+        shell: bash
+        run: echo "${GST_ROOT}/bin" >> "$GITHUB_PATH"
+        env:
+          GST_ROOT: ${{ steps.gst-root.outputs.gst_root }}
+
+      - name: Build
+        uses: ./.github/actions/cmake-build
+        with:
+          build-dir: ${{ runner.temp }}/build
+          build-type: Release
+
+      - name: Verify executable starts
+        uses: ./.github/actions/verify-executable
+        with:
+          binary-path: ${{ runner.temp }}/build/Release/PerytonGCS.exe
+          type: exe
+          build-dir: ${{ runner.temp }}/build
+
+      - name: Create installer
+        uses: ./.github/actions/cmake-install
+        with:
+          build-dir: ${{ runner.temp }}\build
+          build-type: Release
+
+      - name: Test the installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path "${{ runner.temp }}\build" -Filter "*installer*.exe" | Select-Object -First 1
+          if (-not $installer) { Write-Error "Installer not found"; exit 1 }
+          Write-Host "Installer: $($installer.Name) ($([math]::Round($installer.Length/1MB)) MB)"
+          $dir = "${{ runner.temp }}\install-test"
+          Start-Process -FilePath $installer.FullName -ArgumentList "/S", "/D=$dir" -Wait -NoNewWindow
+          $exe = Get-ChildItem -Path $dir -Recurse -Filter "PerytonGCS.exe" | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem $dir -Recurse | Select-Object FullName; Write-Error "PerytonGCS.exe missing after install"; exit 1 }
+          Write-Host "Installed OK: $($exe.FullName)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PerytonGCS-windows-x64-installer
+          path: ${{ runner.temp }}/build/*installer*.exe
+          if-no-files-found: error
