@@ -2,11 +2,13 @@
     <!-- Overrides of stock QGC files (see PerytonOverrideInterceptor) -->
     <qresource prefix="/Custom/qml">
         <file alias="QGroundControl/Toolbar/SelectViewDropdown.qml">res/overrides/Toolbar/SelectViewDropdown.qml</file>
+        <file alias="QGroundControl/Controls/QGCColoredImage.qml">res/overrides/Controls/QGCColoredImage.qml</file>
     </qresource>
     <!-- Peryton branding: replaces QGC's logo files wherever QGC shows them -->
     <qresource prefix="/Custom/res">
         <file alias="QGCLogoFull.svg">res/brand/PerytonLogoFull.svg</file>
         <file alias="QGCLogoWhite.svg">res/brand/PerytonLogoWhite.svg</file>
+        <file alias="QGCLogoArrow.svg">res/brand/PerytonLogoArrow.svg</file>
         <file alias="qgroundcontrol.ico">res/brand/peryton.ico</file>
     </qresource>
     <qresource prefix="/Peryton/brand">
