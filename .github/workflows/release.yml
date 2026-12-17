@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.1.0 to build the Windows installer and publish it as a GitHub Release.
+# Create a release on GitHub (Releases -> Draft a new release -> new tag v0.1.0 -> Publish), or push
+# a tag v*. This builds the Windows installer and attaches it to that release.
 # README links to releases/latest, so the download link never changes.
 
 on:
@@ -27,6 +28,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la dist
-          gh release create "$GITHUB_REF_NAME" dist/PerytonGCS-installer-AMD64.exe \
-            --title "Peryton GCS $GITHUB_REF_NAME" \
-            --notes-file docs/release-notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/PerytonGCS-installer-AMD64.exe --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/PerytonGCS-installer-AMD64.exe \
+              --title "Peryton GCS $GITHUB_REF_NAME" \
+              --notes-file docs/release-notes.md
+          fi
