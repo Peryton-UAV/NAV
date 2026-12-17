@@ -24,6 +24,7 @@ public:
     QQmlApplicationEngine *createQmlApplicationEngine(QObject *parent) final;
     void destroyQmlApplicationEngine(QQmlApplicationEngine *qmlEngine) final;
     const QVariantList &toolBarIndicators() final;
+    void paletteOverride(const QString &colorName, QGCPalette::PaletteColorInfo_t &colorInfo) final;
 
 private:
     QQmlApplicationEngine *_qmlEngine = nullptr;

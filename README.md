@@ -9,23 +9,23 @@ GPS-denied autonomy for PX4 drones, by Peryton Technologies. Two parts:
 
 ## Download Peryton GCS
 
-### ⬇️ [Download Peryton GCS for Windows (64-bit)](https://github.com/Peryton-UAV/NAV/releases/latest/download/PerytonGCS-installer-AMD64.exe)
+### ⬇️ [Download Peryton GCS for Windows (64-bit)](https://github.com/Peryton-UAV/NAV/releases/latest/download/Peryton-installer-AMD64.exe)
 
 Windows 10 or 11, 64-bit. About 130 MB. All versions: [Releases](https://github.com/Peryton-UAV/NAV/releases).
 
 ### Install
 
-1. Click the download link above. Your browser saves `PerytonGCS-installer-AMD64.exe`.
+1. Click the download link above. Your browser saves `Peryton-installer-AMD64.exe`.
 2. Double-click the file to run it.
 3. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**.
    (This appears because the installer isn't code-signed yet; it is safe to run.)
 4. If Windows asks *"Do you want to allow this app to make changes to your device?"*, click **Yes**.
 5. Follow the installer: click **Next**, keep the default folder, then **Install** and **Finish**.
-6. Open **PerytonGCS** from the Start menu.
+6. Open **Peryton** from the Start menu.
 7. If **Windows Firewall** asks, tick **Private networks** and click **Allow access**. Without this the
    drone can't connect.
 
-To uninstall: **Settings → Apps → Installed apps → PerytonGCS → Uninstall**.
+To uninstall: **Settings → Apps → Installed apps → Peryton → Uninstall**.
 
 ### Connect to the drone
 

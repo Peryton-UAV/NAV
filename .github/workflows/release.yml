@@ -48,10 +48,10 @@ jobs:
         run: |
           ls -la dist
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/PerytonGCS-installer-AMD64.exe --clobber
+            gh release upload "$TAG" dist/Peryton-installer-AMD64.exe --clobber
             gh release edit "$TAG" --notes-file docs/release-notes.md
           else
-            gh release create "$TAG" dist/PerytonGCS-installer-AMD64.exe \
+            gh release create "$TAG" dist/Peryton-installer-AMD64.exe \
               --target "$GITHUB_SHA" \
               --title "Peryton GCS $TAG" \
               --notes-file docs/release-notes.md

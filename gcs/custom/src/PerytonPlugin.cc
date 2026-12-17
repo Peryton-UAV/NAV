@@ -57,6 +57,22 @@ const QVariantList &PerytonPlugin::toolBarIndicators()
     return _toolBarIndicators;
 }
 
+void PerytonPlugin::paletteOverride(const QString &colorName, QGCPalette::PaletteColorInfo_t &colorInfo)
+{
+    // Peryton is black and white: replace QGC's purple branding with near-black and a neutral accent.
+    auto setAll = [&colorInfo](const QColor &light, const QColor &dark) {
+        colorInfo[QGCPalette::Light][QGCPalette::ColorGroupEnabled]  = light;
+        colorInfo[QGCPalette::Light][QGCPalette::ColorGroupDisabled] = light;
+        colorInfo[QGCPalette::Dark][QGCPalette::ColorGroupEnabled]   = dark;
+        colorInfo[QGCPalette::Dark][QGCPalette::ColorGroupDisabled]  = dark;
+    };
+    if (colorName == QStringLiteral("brandingPurple")) {
+        setAll(QColor(0x0B, 0x0C, 0x0E), QColor(0x0B, 0x0C, 0x0E));   // toolbar status background
+    } else if (colorName == QStringLiteral("brandingBlue")) {
+        setAll(QColor(0x2B, 0x2F, 0x36), QColor(0xC9, 0xD1, 0xD9));   // accents (sliders etc.)
+    }
+}
+
 QUrl PerytonOverrideInterceptor::intercept(const QUrl &url, QQmlAbstractUrlInterceptor::DataType type)
 {
     if ((type == QQmlAbstractUrlInterceptor::QmlFile || type == QQmlAbstractUrlInterceptor::UrlString)

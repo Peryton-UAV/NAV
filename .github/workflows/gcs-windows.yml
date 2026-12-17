@@ -85,7 +85,7 @@ jobs:
       - name: Verify executable starts
         uses: ./.github/actions/verify-executable
         with:
-          binary-path: ${{ runner.temp }}/build/Release/PerytonGCS.exe
+          binary-path: ${{ runner.temp }}/build/Release/Peryton.exe
           type: exe
           build-dir: ${{ runner.temp }}/build
 
@@ -103,8 +103,8 @@ jobs:
           Write-Host "Installer: $($installer.Name) ($([math]::Round($installer.Length/1MB)) MB)"
           $dir = "${{ runner.temp }}\install-test"
           Start-Process -FilePath $installer.FullName -ArgumentList "/S", "/D=$dir" -Wait -NoNewWindow
-          $exe = Get-ChildItem -Path $dir -Recurse -Filter "PerytonGCS.exe" | Select-Object -First 1
-          if (-not $exe) { Get-ChildItem $dir -Recurse | Select-Object FullName; Write-Error "PerytonGCS.exe missing after install"; exit 1 }
+          $exe = Get-ChildItem -Path $dir -Recurse -Filter "Peryton.exe" | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem $dir -Recurse | Select-Object FullName; Write-Error "Peryton.exe missing after install"; exit 1 }
           Write-Host "Installed OK: $($exe.FullName)"
 
       - uses: actions/upload-artifact@v4

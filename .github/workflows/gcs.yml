@@ -70,5 +70,5 @@ jobs:
           name: PerytonGCS-linux
           path: |
             build/*.AppImage
-            build/PerytonGCS
+            build/Peryton
           if-no-files-found: warn

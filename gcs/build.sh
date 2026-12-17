@@ -2,7 +2,7 @@
 # Builds Peryton GCS = QGroundControl (pinned release) + gcs/custom.
 #
 #   gcs/build.sh deps      # once: system packages + Qt (Ubuntu 22.04/24.04)
-#   gcs/build.sh           # configure + build  -> gcs/.build/PerytonGCS
+#   gcs/build.sh           # configure + build  -> gcs/.build/Peryton
 #   gcs/build.sh run       # build and launch
 #
 # Uses QGC's own installers, so Qt / GStreamer versions always match what QGC expects.
@@ -40,12 +40,12 @@ build() {
   cmake -S "$QGC_DIR" -B "$BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH="$qt" -DQGC_CUSTOM_DIR=custom
   cmake --build "$BUILD_DIR" --parallel
-  echo "Built: $(find "$BUILD_DIR" -maxdepth 2 -type f -name 'PerytonGCS*' -perm -u+x | head -1)"
+  echo "Built: $(find "$BUILD_DIR" -maxdepth 2 -type f -name 'Peryton' -perm -u+x | head -1)"
 }
 
 case "${1:-build}" in
   deps)  deps ;;
   build) build ;;
-  run)   build; "$(find "$BUILD_DIR" -maxdepth 2 -type f -name 'PerytonGCS*' -perm -u+x | head -1)" ;;
+  run)   build; "$(find "$BUILD_DIR" -maxdepth 2 -type f -name 'Peryton' -perm -u+x | head -1)" ;;
   *)     echo "usage: $0 [deps|build|run]"; exit 1 ;;
 esac

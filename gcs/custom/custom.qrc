@@ -3,6 +3,16 @@
     <qresource prefix="/Custom/qml">
         <file alias="QGroundControl/Toolbar/SelectViewDropdown.qml">res/overrides/Toolbar/SelectViewDropdown.qml</file>
     </qresource>
+    <!-- Peryton branding: replaces QGC's logo files wherever QGC shows them -->
+    <qresource prefix="/Custom/res">
+        <file alias="QGCLogoFull.svg">res/brand/PerytonLogoFull.svg</file>
+        <file alias="QGCLogoWhite.svg">res/brand/PerytonLogoWhite.svg</file>
+        <file alias="qgroundcontrol.ico">res/brand/peryton.ico</file>
+    </qresource>
+    <qresource prefix="/Peryton/brand">
+        <file alias="PerytonWordmark.svg">res/brand/PerytonWordmark.svg</file>
+        <file alias="PerytonAppIcon.svg">res/brand/PerytonAppIcon.svg</file>
+    </qresource>
     <!-- SLAM view -->
     <qresource prefix="/qml/Peryton/Slam">
         <file alias="SlamView.qml">res/Peryton/Slam/SlamView.qml</file>
