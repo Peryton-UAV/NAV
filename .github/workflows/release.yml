@@ -1,19 +1,37 @@
 name: Release
 
-# Create a release on GitHub (Releases -> Draft a new release -> new tag v0.1.0 -> Publish), or push
-# a tag v*. This builds the Windows installer and attaches it to that release.
+# Publishes Peryton GCS as a GitHub Release with the Windows installer attached.
+# Ways to release:
+#   - change gcs/VERSION (e.g. 0.1.0 -> 0.2.0) and push to main  -> release v<VERSION>
+#   - or create a release / push a tag v* on GitHub              -> installer attached to it
 # README links to releases/latest, so the download link never changes.
 
 on:
   push:
+    branches: [main]
+    paths: ["gcs/VERSION"]
     tags: ["v*"]
+  workflow_dispatch:
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(tr -d ' \r\n' < gcs/VERSION)"; fi
+          echo "Release tag: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   windows:
+    needs: version
     uses: ./.github/workflows/gcs-windows.yml
 
   publish:
-    needs: windows
+    needs: [version, windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -26,13 +44,15 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           ls -la dist
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/PerytonGCS-installer-AMD64.exe --clobber
-            gh release edit "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/PerytonGCS-installer-AMD64.exe --clobber
+            gh release edit "$TAG" --notes-file docs/release-notes.md
           else
-            gh release create "$GITHUB_REF_NAME" dist/PerytonGCS-installer-AMD64.exe \
-              --title "Peryton GCS $GITHUB_REF_NAME" \
+            gh release create "$TAG" dist/PerytonGCS-installer-AMD64.exe \
+              --target "$GITHUB_SHA" \
+              --title "Peryton GCS $TAG" \
               --notes-file docs/release-notes.md
           fi
